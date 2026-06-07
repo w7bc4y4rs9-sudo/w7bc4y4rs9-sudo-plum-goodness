@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plum Goodness MV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --plum:       #7B2D8B;
+      --plum-light: #9B4DAB;
+      --plum-pale:  #F5EEF8;
+      --cream:      #FDFAF6;
+      --dark:       #1A1A1A;
+      --mid:        #555;
+      --light:      #F0F0F0;
+      --border:     #E8E0F0;
+      --white:      #FFFFFF;
+      --green:      #25D366;
+      --radius:     12px;
+      --shadow:     0 4px 24px rgba(123,45,139,0.10);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--dark); }
+
+    /* ─── HEADER ─────────────────────────────────────────────── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 68px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--plum); letter-spacing: -0.5px;
+      text-decoration: none;
+    }
+    .logo span { color: var(--dark); font-weight: 300; font-size: 0.9rem; display: block; letter-spacing: 2px; text-transform: uppercase; line-height: 1; }
+    nav { display: flex; gap: 32px; align-items: center; }
+    nav a {
+      text-decoration: none; color: var(--dark); font-size: 0.9rem;
+      font-weight: 500; letter-spacing: 0.3px; cursor: pointer;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--plum); }
+    .cart-btn {
+      position: relative; background: none; border: none; cursor: pointer;
+      padding: 8px; border-radius: 50%;
+      transition: background 0.2s;
+    }
+    .cart-btn:hover { background: var(--plum-pale); }
+    .cart-btn svg { display: block; }
+    .cart-badge {
+      position: absolute; top: 2px; right: 2px;
+      background: var(--plum); color: white;
+      font-size: 0.65rem; font-weight: 700;
+      width: 17px; height: 17px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      display: none;
+    }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; padding: 6px; }
+
+    /* ─── PAGE SECTIONS ──────────────────────────────────────── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ─── HERO ───────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, #F5EEF8 0%, #FDF6FF 50%, #FDFAF6 100%);
+      padding: 80px 5% 60px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+      min-height: calc(100vh - 68px);
+    }
+    .hero-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      line-height: 1.15; color: var(--dark); margin-bottom: 20px;
+    }
+    .hero-text h1 em { color: var(--plum); font-style: normal; }
+    .hero-text p { font-size: 1.05rem; color: var(--mid); line-height: 1.7; max-width: 420px; margin-bottom: 36px; }
+    .btn-primary {
+      display: inline-block; background: var(--plum); color: white;
+      padding: 14px 32px; border-radius: 50px; font-size: 0.95rem;
+      font-weight: 600; text-decoration: none; cursor: pointer; border: none;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--plum-light); transform: translateY(-1px); }
+    .btn-outline {
+      display: inline-block; background: transparent; color: var(--plum);
+      padding: 13px 28px; border-radius: 50px; font-size: 0.95rem;
+      font-weight: 600; border: 2px solid var(--plum); cursor: pointer;
+      text-decoration: none; transition: all 0.2s; margin-left: 12px;
+    }
+    .btn-outline:hover { background: var(--plum); color: white; }
+    .hero-image {
+      display: flex; justify-content: center; align-items: center;
+    }
+    .hero-image-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+      max-width: 420px; width: 100%;
+    }
+    .hero-img-card {
+      border-radius: 16px; overflow: hidden; aspect-ratio: 3/4;
+      background: var(--border);
+    }
+    .hero-img-card:first-child { margin-top: 40px; }
+    .hero-img-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-img-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(160deg, #e8d5f0, #f5eef8);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem;
+    }
+
+    /* ─── BADGES / USPs ──────────────────────────────────────── */
+    .usps {
+      background: var(--plum); color: white;
+      display: flex; justify-content: center; gap: 0;
+      overflow: hidden;
+    }
+    .usp-item {
+      flex: 1; text-align: center; padding: 18px 12px;
+      border-right: 1px solid rgba(255,255,255,0.15);
+      font-size: 0.82rem; font-weight: 500; letter-spacing: 0.3px;
+    }
+    .usp-item:last-child { border-right: none; }
+    .usp-item strong { display: block; font-size: 1rem; margin-bottom: 2px; }
+
+    /* ─── CATEGORIES ─────────────────────────────────────────── */
+    .section { padding: 70px 5%; }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; text-align: center; margin-bottom: 8px; color: var(--dark);
+    }
+    .section-sub { text-align: center; color: var(--mid); margin-bottom: 44px; font-size: 1rem; }
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .cat-card {
+      border-radius: 20px; overflow: hidden; cursor: pointer;
+      position: relative; aspect-ratio: 4/3;
+      transition: transform 0.25s;
+    }
+    .cat-card:hover { transform: translateY(-4px); }
+    .cat-bg { width: 100%; height: 100%; object-fit: cover; }
+    .cat-bg-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+    }
+    .cat-bg-placeholder.skin { background: linear-gradient(135deg, #fce4ec, #f8bbd9); }
+    .cat-bg-placeholder.hair { background: linear-gradient(135deg, #e1f5fe, #b3e5fc); }
+    .cat-bg-placeholder.body { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); }
+    .cat-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 60%);
+      display: flex; align-items: flex-end; padding: 20px;
+    }
+    .cat-label {
+      color: white; font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; font-weight: 700;
+    }
+    .cat-label span { display: block; font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 400; opacity: 0.85; }
+
+    /* ─── FEATURED PRODUCTS ──────────────────────────────────── */
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
+    .product-card {
+      background: var(--white); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--shadow);
+      transition: transform 0.22s, box-shadow 0.22s;
+    }
+    .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 36px rgba(123,45,139,0.15); }
+    .product-img {
+      aspect-ratio: 1/1; background: var(--plum-pale);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem; position: relative; overflow: hidden;
+    }
+    .product-img img { width: 100%; height: 100%; object-fit: cover; }
+    .badge {
+      position: absolute; top: 10px; left: 10px;
+      background: var(--plum); color: white;
+      font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 20px;
+    }
+    .product-info { padding: 16px; }
+    .product-cat { font-size: 0.72rem; color: var(--plum); font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 4px; }
+    .product-name { font-size: 0.95rem; font-weight: 600; margin-bottom: 6px; line-height: 1.35; }
+    .product-desc { font-size: 0.8rem; color: var(--mid); margin-bottom: 14px; line-height: 1.5; }
+    .product-footer { display: flex; align-items: center; justify-content: space-between; }
+    .product-price { font-size: 1.05rem; font-weight: 700; color: var(--plum); }
+    .add-btn {
+      background: var(--plum); color: white; border: none; cursor: pointer;
+      padding: 8px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+      transition: background 0.2s;
+    }
+    .add-btn:hover { background: var(--plum-light); }
+    .add-btn.added { background: #4CAF50; }
+
+    /* ─── WHY PLUM ───────────────────────────────────────────── */
+    .why-section { background: var(--plum-pale); }
+    .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    .why-card { text-align: center; padding: 28px 16px; }
+    .why-icon { font-size: 2.4rem; margin-bottom: 12px; }
+    .why-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; }
+    .why-text { font-size: 0.82rem; color: var(--mid); line-height: 1.6; }
+
+    /* ─── PRODUCTS PAGE ──────────────────────────────────────── */
+    .products-page { padding: 50px 5%; }
+    .products-header { margin-bottom: 36px; }
+    .products-header h1 { font-family: 'Playfair Display', serif; font-size: 2.2rem; margin-bottom: 6px; }
+    .products-header p { color: var(--mid); }
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; }
+    .filter-btn {
+      padding: 8px 20px; border-radius: 50px; border: 1.5px solid var(--border);
+      background: white; font-size: 0.85rem; font-weight: 500; cursor: pointer;
+      transition: all 0.18s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--plum); color: white; border-color: var(--plum);
+    }
+
+    /* ─── CART SIDEBAR ───────────────────────────────────────── */
+    .cart-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.4); backdrop-filter: blur(2px);
+    }
+    .cart-overlay.open { display: block; }
+    .cart-sidebar {
+      position: fixed; right: 0; top: 0; bottom: 0; z-index: 201;
+      width: 400px; max-width: 95vw;
+      background: white; box-shadow: -8px 0 40px rgba(0,0,0,0.15);
+      display: flex; flex-direction: column;
+      transform: translateX(110%); transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+    }
+    .cart-sidebar.open { transform: translateX(0); }
+    .cart-head {
+      padding: 22px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .cart-head h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+    .close-btn { background: none; border: none; cursor: pointer; font-size: 1.5rem; color: var(--mid); }
+    .cart-items { flex: 1; overflow-y: auto; padding: 16px 24px; }
+    .cart-empty { text-align: center; padding: 60px 0; color: var(--mid); }
+    .cart-empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    .cart-item {
+      display: flex; gap: 14px; align-items: center;
+      padding: 14px 0; border-bottom: 1px solid var(--border);
+    }
+    .cart-item-img {
+      width: 64px; height: 64px; border-radius: 10px;
+      background: var(--plum-pale); display: flex; align-items: center;
+      justify-content: center; font-size: 1.8rem; flex-shrink: 0; overflow: hidden;
+    }
+    .cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
+    .cart-item-price { font-size: 0.82rem; color: var(--plum); font-weight: 600; }
+    .qty-controls { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 1.5px solid var(--border); background: none; cursor: pointer;
+      font-size: 1rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; line-height: 1;
+    }
+    .qty-btn:hover { background: var(--plum); color: white; border-color: var(--plum); }
+    .qty-val { font-size: 0.9rem; font-weight: 600; min-width: 20px; text-align: center; }
+    .remove-btn { background: none; border: none; cursor: pointer; color: #ccc; font-size: 1.1rem; transition: color 0.15s; }
+    .remove-btn:hover { color: #e74c3c; }
+    .cart-footer { padding: 20px 24px; border-top: 1px solid var(--border); }
+    .cart-total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .cart-total-label { font-size: 0.9rem; color: var(--mid); }
+    .cart-total-price { font-size: 1.4rem; font-weight: 700; color: var(--plum); }
+    .whatsapp-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 16px; border-radius: 12px;
+      background: var(--green); color: white; border: none; cursor: pointer;
+      font-size: 1rem; font-weight: 700; text-decoration: none;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .whatsapp-btn:hover { background: #1ebe5d; transform: translateY(-1px); }
+    .whatsapp-btn svg { flex-shrink: 0; }
+    .cart-note { font-size: 0.75rem; color: var(--mid); text-align: center; margin-top: 10px; line-height: 1.5; }
+
+    /* ─── FOOTER ─────────────────────────────────────────────── */
+    footer {
+      background: var(--dark); color: rgba(255,255,255,0.7);
+      padding: 50px 5% 30px;
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; margin-bottom: 40px; }
+    .footer-brand .logo { color: white; font-size: 1.3rem; display: block; margin-bottom: 12px; }
+    .footer-brand .logo span { color: rgba(255,255,255,0.5); }
+    .footer-brand p { font-size: 0.85rem; line-height: 1.7; max-width: 280px; }
+    .footer-col h4 { color: white; font-size: 0.9rem; font-weight: 600; margin-bottom: 16px; letter-spacing: 0.5px; }
+    .footer-col a { display: block; color: rgba(255,255,255,0.6); font-size: 0.83rem; margin-bottom: 9px; text-decoration: none; cursor: pointer; transition: color 0.15s; }
+    .footer-col a:hover { color: white; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; }
+    .wa-float {
+      position: fixed; bottom: 28px; right: 28px; z-index: 150;
+      background: var(--green); color: white; border-radius: 50%;
+      width: 58px; height: 58px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px rgba(37,211,102,0.45); cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s; text-decoration: none;
+    }
+    .wa-float:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(37,211,102,0.55); }
+
+    /* ─── TOAST ──────────────────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+      background: #333; color: white; padding: 11px 22px; border-radius: 30px;
+      font-size: 0.85rem; font-weight: 500; z-index: 500;
+      opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      nav { display: none; }
+      nav.open { display: flex; flex-direction: column; position: fixed; top: 68px; left: 0; right: 0; background: white; padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); z-index: 99; gap: 18px; }
+      .hamburger { display: flex; flex-direction: column; gap: 5px; }
+      .hamburger span { display: block; width: 24px; height: 2px; background: var(--dark); border-radius: 2px; transition: all 0.3s; }
+      .hero { grid-template-columns: 1fr; padding: 50px 5% 40px; min-height: auto; gap: 40px; }
+      .hero-image { order: -1; }
+      .hero-image-grid { max-width: 300px; }
+      .hero-text p { max-width: 100%; }
+      .cat-grid { grid-template-columns: 1fr 1fr; }
+      .why-grid { grid-template-columns: 1fr 1fr; }
+      .usps { flex-wrap: wrap; }
+      .usp-item { flex: 1 1 50%; border-bottom: 1px solid rgba(255,255,255,0.15); }
+      .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+      .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+    }
+    @media (max-width: 480px) {
+      .cat-grid { grid-template-columns: 1fr; }
+      .product-grid { grid-template-columns: 1fr 1fr; }
+      .why-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── HEADER ──────────────────────────────────────────────── -->
+<header>
+  <a class="logo" href="#" onclick="showPage('home')">
+    Plum Goodness
+    <span>Maldives</span>
+  </a>
+  <nav id="main-nav">
+    <a onclick="showPage('home')">Home</a>
+    <a onclick="showPage('products')">Products</a>
+    <a href="#why">Why Plum?</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button class="cart-btn" onclick="openCart()" aria-label="Cart">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      <span class="cart-badge" id="cart-badge">0</span>
+    </button>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ─── HOME PAGE ────────────────────────────────────────────── -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Good-for-you <em>beauty</em>, now in the Maldives</h1>
+      <p>Science-backed skincare, haircare & bodycare crafted with natural goodness — delivered right to your doorstep across the Maldives.</p>
+      <button class="btn-primary" onclick="showPage('products')">Shop Now</button>
+      <a class="btn-outline" href="#why">Learn More</a>
+    </div>
+    <div class="hero-image">
+      <div class="hero-image-grid">
+        <div class="hero-img-card"><div class="hero-img-placeholder">🌿</div></div>
+        <div class="hero-img-card" style="margin-top:-40px;"><div class="hero-img-placeholder">✨</div></div>
+        <div class="hero-img-card" style="margin-top:-20px;"><div class="hero-img-placeholder">💜</div></div>
+        <div class="hero-img-card"><div class="hero-img-placeholder">🌸</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- USPs -->
+  <div class="usps">
+    <div class="usp-item"><strong>100% Vegan</strong>No animal testing, ever</div>
+    <div class="usp-item"><strong>Dermatologically Tested</strong>Safe for all skin types</div>
+    <div class="usp-item"><strong>Natural Ingredients</strong>Goodness you can read</div>
+    <div class="usp-item"><strong>Fast Delivery</strong>Across all Maldives atolls</div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <section class="section">
+    <h2 class="section-title">Shop by Category</h2>
+    <p class="section-sub">Find your perfect routine</p>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="filterAndShowProducts('Skincare')">
+        <div class="cat-bg-placeholder skin">🧴</div>
+        <div class="cat-overlay"><div class="cat-label">Skincare<span>Serums, Moisturizers & More</span></div></div>
+      </div>
+      <div class="cat-card" onclick="filterAndShowProducts('Haircare')">
+        <div class="cat-bg-placeholder hair">💆</div>
+        <div class="cat-overlay"><div class="cat-label">Haircare<span>Shampoos, Masks & Serums</span></div></div>
+      </div>
+      <div class="cat-card" onclick="filterAndShowProducts('Bodycare')">
+        <div class="cat-bg-placeholder body">🌺</div>
+        <div class="cat-overlay"><div class="cat-label">Bodycare<span>Lotions, Scrubs & Mists</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED -->
+  <section class="section" style="background:var(--white); padding-top:60px; padding-bottom:70px;">
+    <h2 class="section-title">Bestsellers</h2>
+    <p class="section-sub">Our most-loved products</p>
+    <div class="product-grid" id="featured-grid"></div>
+    <div style="text-align:center;margin-top:36px;">
+      <button class="btn-outline" onclick="showPage('products')">View All Products</button>
+    </div>
+  </section>
+
+  <!-- WHY PLUM -->
+  <section class="section why-section" id="why">
+    <h2 class="section-title">Why Plum Goodness?</h2>
+    <p class="section-sub">Beauty that's better — for you and the planet</p>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-icon">🌱</div>
+        <div class="why-title">100% Vegan & Cruelty-Free</div>
+        <div class="why-text">We never test on animals. Every ingredient is plant-based or ethically sourced.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🔬</div>
+        <div class="why-title">Science-Backed Formulas</div>
+        <div class="why-text">Each product is clinically tested and dermatologist-approved for real, visible results.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🚿</div>
+        <div class="why-title">No Harsh Chemicals</div>
+        <div class="why-text">Free from parabens, sulphates & harmful additives. Safe for sensitive skin too.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">♻️</div>
+        <div class="why-title">Eco-Friendly Packaging</div>
+        <div class="why-text">Recyclable materials and minimal packaging — beauty without the guilt.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="contact">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="#">Plum Goodness<span>Maldives</span></a>
+        <p>Bringing India's #1 clean beauty brand to the Maldives. Authentic products, genuine care, delivered with love.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a onclick="showPage('home')">Home</a>
+        <a onclick="showPage('products')">Products</a>
+        <a onclick="filterAndShowProducts('Skincare')">Skincare</a>
+        <a onclick="filterAndShowProducts('Haircare')">Haircare</a>
+        <a onclick="filterAndShowProducts('Bodycare')">Bodycare</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact Us</h4>
+        <a href="https://wa.me/9609998474" target="_blank">WhatsApp: +960 9998474</a>
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Plum Goodness MV. All rights reserved.</span>
+      <span>Authorized Maldives Distributor</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ─── PRODUCTS PAGE ─────────────────────────────────────────── -->
+<div id="page-products" class="page">
+  <div class="products-page">
+    <div class="products-header">
+      <h1>All Products</h1>
+      <p>Discover your perfect skincare, haircare & bodycare routine</p>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="applyFilter('All', this)">All</button>
+      <button class="filter-btn" onclick="applyFilter('Skincare', this)">Skincare</button>
+      <button class="filter-btn" onclick="applyFilter('Haircare', this)">Haircare</button>
+      <button class="filter-btn" onclick="applyFilter('Bodycare', this)">Bodycare</button>
+    </div>
+    <div class="product-grid" id="all-products-grid"></div>
+  </div>
+
+  <!-- FOOTER on products page too -->
+  <footer id="contact2">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="#">Plum Goodness<span>Maldives</span></a>
+        <p>Bringing India's #1 clean beauty brand to the Maldives. Authentic products, genuine care, delivered with love.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a onclick="showPage('home')">Home</a>
+        <a onclick="showPage('products')">Products</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact Us</h4>
+        <a href="https://wa.me/9609998474" target="_blank">WhatsApp: +960 9998474</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Plum Goodness MV. All rights reserved.</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ─── CART SIDEBAR ──────────────────────────────────────────── -->
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-head">
+    <h2>Your Cart 🛒</h2>
+    <button class="close-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items-list"></div>
+  <div class="cart-footer" id="cart-footer" style="display:none;">
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-price" id="cart-total">MVR 0</span>
+    </div>
+    <a id="whatsapp-checkout-btn" class="whatsapp-btn" href="#" target="_blank">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+      Order via WhatsApp
+    </a>
+    <p class="cart-note">Tap above to send your order to us on WhatsApp. We'll confirm and arrange delivery.</p>
+  </div>
+</div>
+
+<!-- ─── WHATSAPP FLOAT ─────────────────────────────────────────── -->
+<a class="wa-float" href="https://wa.me/9609998474" target="_blank" aria-label="Chat on WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+  </svg>
+</a>
+
+<!-- ─── TOAST ──────────────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── PRODUCT DATA ─────────────────────────────────────────────────
+const PRODUCTS = [
+  { id:1, name:"Plum Green Tea Pore Cleansing Face Wash - 100ml", cat:"Skincare", price:70, desc:"Deep cleanses pores & controls excess oil for fresh, clear skin.", image:"https://i.imgur.com/35yTxEJ.jpg", badge:"Bestseller" },
+  { id:2, name:"Plum Green Tea Pore Cleansing Face Wash - 150ml", cat:"Skincare", price:85, desc:"Deep cleanses pores & controls excess oil for fresh, clear skin.", image:"https://i.imgur.com/35yTxEJ.jpg", badge:null },
+  { id:3, name:"Plum Mandarin & Vitamin C Foaming - 110ml", cat:"Skincare", price:80, desc:"Brightening foaming cleanser for radiant, glowing skin.", image:"https://i.imgur.com/NCfw2hI.jpg", badge:"Popular" },
+  { id:4, name:"Plum Rice Water & 2% Niacinamide Simply Bright Face Wash - 50g", cat:"Skincare", price:50, desc:"Gentle brightening cleanser for clear, luminous skin.", image:"https://i.imgur.com/351IX4x.jpg", badge:null },
+  { id:5, name:"Plum Rice Water & 2% Niacinamide Simply Bright Face Wash - 100ml", cat:"Skincare", price:80, desc:"Gentle brightening cleanser for clear, luminous skin.", image:"https://i.imgur.com/351IX4x.jpg", badge:null },
+  { id:6, name:"Plum Saffron & Papaya Glow Bright Face Wash - 100ml", cat:"Skincare", price:60, desc:"Natural brightening face wash with Saffron & Papaya for an instant glow.", image:"https://i.imgur.com/USerx6z.jpg", badge:"New" },
+  { id:7, name:"Plum Oat & Ceramide Barrier Love Face Cream", cat:"Skincare", price:85, desc:"Nourishing cream to restore & protect skin barrier.", image:"https://i.imgur.com/ONoyjIz.jpg", badge:null },
+  { id:8, name:"Plum Rice Water & 2% Niacinamide Hybrid Sunscreen - 80g", cat:"Skincare", price:110, desc:"Lightweight hybrid sunscreen with broad-spectrum protection.", image:"https://i.imgur.com/eFoLlMe.jpg", badge:"Bestseller" },
+  { id:9, name:"Plum Rice Water & 2% Niacinamide Clear Moisture Gel Cream - 50g", cat:"Skincare", price:110, desc:"Lightweight gel cream for hydration without heaviness.", image:"https://i.imgur.com/fgWw40s.jpg", badge:null },
+  { id:10, name:"Plum Green Tea Alcohol-Free Toner - 200ml", cat:"Skincare", price:90, desc:"Refreshing alcohol-free toner for pore control & skin balance.", image:"https://i.imgur.com/eW0T72B.jpg", badge:null },
+  { id:11, name:"Plum Mandarin & Vitamin C 1.5% Toner - 100ml", cat:"Skincare", price:90, desc:"Brightening toner with Vitamin C for a radiant complexion.", image:"https://i.imgur.com/gv5p03N.jpg", badge:null },
+  { id:12, name:"Plum Rice Water & Niacinamide 3% Toner - 150ml", cat:"Skincare", price:95, desc:"Multi-tasking toner for clear, balanced skin.", image:"https://i.imgur.com/IWM3Nl4.jpg", badge:"Popular" },
+];
+
+// ─── CART STATE ───────────────────────────────────────────────────
+let cart = {};
+
+function addToCart(id, btnEl) {
+  const p = PRODUCTS.find(x => x.id === id);
+  cart[id] = (cart[id] || 0) + 1;
+  updateCartUI();
+  showToast(`${p.name.split(' ').slice(0,3).join(' ')} added to cart`);
+  if (btnEl) {
+    btnEl.textContent = 'Added ✓';
+    btnEl.classList.add('added');
+    setTimeout(() => { btnEl.textContent = 'Add to Cart'; btnEl.classList.remove('added'); }, 1500);
+  }
+}
+
+function changeQty(id, delta) {
+  cart[id] = (cart[id] || 0) + delta;
+  if (cart[id] <= 0) delete cart[id];
+  updateCartUI();
+}
+
+function removeFromCart(id) {
+  delete cart[id];
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const ids = Object.keys(cart);
+  const totalQty = ids.reduce((s, k) => s + cart[k], 0);
+  const badge = document.getElementById('cart-badge');
+  badge.textContent = totalQty;
+  badge.style.display = totalQty > 0 ? 'flex' : 'none';
+
+  const list = document.getElementById('cart-items-list');
+  const footer = document.getElementById('cart-footer');
+
+  if (ids.length === 0) {
+    list.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">🛒</div><p>Your cart is empty</p><p style="font-size:0.8rem;color:#999;margin-top:6px;">Browse our products and add something you love!</p></div>`;
+    footer.style.display = 'none';
+    return;
+  }
+
+  let total = 0;
+  list.innerHTML = ids.map(k => {
+    const p = PRODUCTS.find(x => x.id == k);
+    const line = p.price * cart[k];
+    total += line;
+    return `<div class="cart-item">
+      <div class="cart-item-img"><img src="${p.image}" alt="${p.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%23F5EEF8%22 width=%22100%22 height=%22100%22/></svg>'"/></div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${p.name}</div>
+        <div class="cart-item-price">MVR ${p.price.toFixed(2)} × ${cart[k]} = MVR ${line.toFixed(2)}</div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(${p.id},-1)">−</button>
+          <span class="qty-val">${cart[k]}</span>
+          <button class="qty-btn" onclick="changeQty(${p.id},1)">+</button>
+        </div>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart(${p.id})" title="Remove">🗑</button>
+    </div>`;
+  }).join('');
+
+  document.getElementById('cart-total').textContent = `MVR ${total.toFixed(2)}`;
+  footer.style.display = 'block';
+
+  // Build WhatsApp message
+  const lines = ids.map(k => {
+    const p = PRODUCTS.find(x => x.id == k);
+    return `• ${p.name} × ${cart[k]} = MVR ${(p.price * cart[k]).toFixed(2)}`;
+  });
+  const msg = `Hi! I'd like to order the following from Plum Goodness MV:\n\n${lines.join('\n')}\n\n*Total: MVR ${total.toFixed(2)}*\n\nPlease confirm availability and delivery details. Thank you! 🌿`;
+  document.getElementById('whatsapp-checkout-btn').href = `https://wa.me/9609998474?text=${encodeURIComponent(msg)}`;
+}
+
+function openCart() { document.getElementById('cart-overlay').classList.add('open'); document.getElementById('cart-sidebar').classList.add('open'); }
+function closeCart() { document.getElementById('cart-overlay').classList.remove('open'); document.getElementById('cart-sidebar').classList.remove('open'); }
+
+// ─── RENDER PRODUCTS ──────────────────────────────────────────────
+function productCard(p) {
+  return `<div class="product-card">
+    <div class="product-img">
+      <img src="${p.image}" alt="${p.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect fill=%22%23F5EEF8%22 width=%22100%22 height=%22100%22/></svg>'"/>
+      ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
+    </div>
+    <div class="product-info">
+      <div class="product-cat">${p.cat}</div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-desc">${p.desc}</div>
+      <div class="product-footer">
+        <span class="product-price">MVR ${p.price.toFixed(2)}</span>
+        <button class="add-btn" onclick="addToCart(${p.id}, this)">Add to Cart</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderFeatured() {
+  const featured = PRODUCTS.filter(p => p.badge === 'Bestseller' || p.badge === 'Popular').slice(0, 4);
+  document.getElementById('featured-grid').innerHTML = featured.map(productCard).join('');
+}
+
+let currentFilter = 'All';
+function renderAllProducts(filter) {
+  currentFilter = filter || currentFilter;
+  const list = currentFilter === 'All' ? PRODUCTS : PRODUCTS.filter(p => p.cat === currentFilter);
+  document.getElementById('all-products-grid').innerHTML = list.map(productCard).join('');
+}
+
+function applyFilter(cat, btnEl) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btnEl.classList.add('active');
+  renderAllProducts(cat);
+}
+
+function filterAndShowProducts(cat) {
+  showPage('products');
+  currentFilter = cat;
+  renderAllProducts(cat);
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent === cat);
+  });
+}
+
+// ─── PAGE NAVIGATION ──────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (name === 'products') renderAllProducts();
+  const nav = document.getElementById('main-nav');
+  nav.classList.remove('open');
+}
+
+// ─── MOBILE MENU ──────────────────────────────────────────────────
+function toggleMenu() {
+  document.getElementById('main-nav').classList.toggle('open');
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────
+renderFeatured();
+updateCartUI();
+</script>
+</body>
+</html>
